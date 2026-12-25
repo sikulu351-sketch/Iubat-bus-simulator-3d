@@ -1,0 +1,698 @@
+:root {
+  --ink: #10201a;
+  --glass: rgb(16 32 26 / 0.84);
+  --line: rgb(246 241 225 / 0.2);
+  --paper: #f6f1e1;
+  --yellow: #ffc20e;
+  --green: #0b6b47;
+  --red: #e0402f;
+  --edge: 16px;
+  --left: max(var(--edge), env(safe-area-inset-left));
+  --right: max(var(--edge), env(safe-area-inset-right));
+  --top: max(var(--edge), env(safe-area-inset-top));
+  --bottom: max(var(--edge), env(safe-area-inset-bottom));
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 16px/1.35 'Anek Bangla Variable', 'Noto Sans Bengali', sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--glass);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:hover {
+  border-color: var(--yellow);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+}
+
+.primary {
+  min-height: 54px;
+  padding: 0 30px;
+  border: 0;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.primary:hover {
+  background: #ffd24a;
+}
+
+/* Screens */
+
+.screen,
+#hud {
+  position: fixed;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s, visibility 0s 0.35s;
+}
+
+[data-state='loading'] #loader,
+[data-state='menu'] #menu,
+[data-state='paused'] #pause,
+[data-state='arrived'] #arrival,
+[data-state='driving'] #hud {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.35s;
+}
+
+#loader {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--ink);
+  font-size: 22px;
+  text-align: center;
+}
+
+#menu {
+  display: flex;
+  align-items: flex-end;
+  overflow-y: auto;
+  padding: var(--top) var(--right) calc(var(--bottom) + 2vh) var(--left);
+  background: linear-gradient(75deg, rgb(16 32 26 / 0.9) 8%, rgb(16 32 26 / 0.55) 36%, transparent 62%);
+}
+
+.title-block {
+  width: min(520px, 100%);
+  margin: auto 0 0 clamp(0px, 3vw, 48px);
+}
+
+h1 {
+  font-weight: 800;
+  line-height: 1;
+}
+
+.livery {
+  display: inline-block;
+  padding: 0.2em 0.36em 0.08em;
+  border-bottom: 0.13em solid var(--red);
+  background: var(--yellow);
+  color: #0a3d29;
+  font-size: clamp(31px, 5.2vw, 56px);
+  font-stretch: 85%;
+  white-space: nowrap;
+}
+
+.subtitle {
+  display: block;
+  margin-top: 0.32em;
+  font-size: clamp(27px, 3.9vw, 42px);
+  font-weight: 650;
+}
+
+.trip {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  margin: 22px 0 24px;
+  padding-left: 26px;
+  font-size: 18px;
+}
+
+.trip::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 14px;
+  bottom: 14px;
+  border-left: 2px dashed var(--yellow);
+}
+
+.trip span::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: 5px;
+  border: 3px solid var(--yellow);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.trip span:last-child::before {
+  background: var(--yellow);
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 22px;
+  margin-top: 26px;
+  font-size: 15px;
+}
+
+.keys div {
+  display: flex;
+  gap: 10px;
+}
+
+.keys dt {
+  flex: 0 0 52px;
+  color: var(--yellow);
+  font-weight: 700;
+}
+
+.keys dd {
+  margin: 0;
+}
+
+.touch-help {
+  display: none;
+  max-width: 44ch;
+  margin-top: 18px;
+}
+
+.touch-mode .keys {
+  display: none;
+}
+
+.touch-mode .touch-help {
+  display: block;
+}
+
+#pause,
+#arrival {
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 16px;
+  background: rgb(16 32 26 / 0.5);
+}
+
+.panel {
+  display: grid;
+  gap: 12px;
+  width: min(400px, 100%);
+  padding: 26px;
+  border-top: 6px solid var(--yellow);
+  border-radius: 4px 4px 12px 12px;
+  background: rgb(16 32 26 / 0.95);
+}
+
+.panel h2 {
+  margin-bottom: 4px;
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.results {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.results dt {
+  font-size: 15px;
+  opacity: 0.8;
+}
+
+.results dd {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Driving display */
+
+#hud {
+  pointer-events: none;
+}
+
+#hud button,
+.wheel-zone {
+  pointer-events: auto;
+}
+
+.guide {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 14px;
+  align-items: center;
+  width: min(310px, calc(100vw - 32px));
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--glass);
+}
+
+.guide-arrow {
+  width: 56px;
+  margin: 10px 0 10px 12px;
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#guide-turn {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+#guide-road {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.guide-left {
+  grid-column: 1 / -1;
+  padding: 5px 14px 3px;
+  background: var(--green);
+  font-size: 15px;
+}
+
+.tools {
+  position: absolute;
+  top: var(--top);
+  right: var(--right);
+  display: flex;
+  gap: 8px;
+}
+
+#minimap {
+  position: absolute;
+  left: var(--left);
+  bottom: var(--bottom);
+  width: 190px;
+  height: 190px;
+  border: 3px solid var(--glass);
+  border-radius: 50%;
+}
+
+.speedometer {
+  position: absolute;
+  right: var(--right);
+  bottom: var(--bottom);
+  width: 212px;
+  height: 212px;
+}
+
+.speedometer svg {
+  width: 100%;
+  height: 100%;
+}
+
+.dial {
+  fill: var(--glass);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.dial-arc {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 5;
+  stroke-dasharray: 0 200;
+}
+
+#dial-marks line {
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+#dial-marks text {
+  fill: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+#dial-needle {
+  fill: var(--red);
+  transform-origin: 100px 100px;
+}
+
+.dial-hub {
+  fill: var(--paper);
+}
+
+.speed {
+  position: absolute;
+  inset: auto 0 9%;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.speed b {
+  display: block;
+  font-size: 36px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.gear {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  min-width: 26px;
+  border-radius: 5px;
+  background: var(--green);
+  font-weight: 750;
+  line-height: 1.45;
+  text-align: center;
+  translate: -50% 0;
+}
+
+.gear.is-reverse {
+  background: var(--red);
+}
+
+#toast {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  max-width: calc(100vw - 32px);
+  padding: 9px 18px 7px;
+  border-radius: 8px;
+  background: var(--glass);
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  translate: -50% 0;
+  transition: opacity 0.25s;
+}
+
+#toast.is-shown {
+  opacity: 1;
+}
+
+/* Touch controls */
+
+.touch {
+  display: none;
+}
+
+.touch-mode .touch {
+  display: block;
+}
+
+.wheel-zone,
+.touch button {
+  position: absolute;
+  touch-action: none;
+}
+
+.wheel-zone {
+  left: var(--left);
+  bottom: var(--bottom);
+  width: clamp(138px, 40vmin, 190px);
+  aspect-ratio: 1;
+}
+
+#touch-wheel {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(16 32 26 / 0.85);
+  stroke-width: 17;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 1px var(--paper));
+}
+
+#touch-wheel .wheel-hub {
+  fill: var(--yellow);
+  stroke-width: 6;
+}
+
+#touch-wheel .wheel-top {
+  stroke: var(--yellow);
+  stroke-width: 9;
+}
+
+.pedal {
+  bottom: var(--bottom);
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 9px, rgb(246 241 225 / 0.1) 9px 12px),
+    var(--glass);
+}
+
+.pedal-gas {
+  right: var(--right);
+  width: 74px;
+  height: 128px;
+}
+
+.pedal-brake {
+  right: calc(var(--right) + 84px);
+  width: 84px;
+  height: 92px;
+}
+
+.touch .horn {
+  left: calc(var(--left) + clamp(138px, 40vmin, 190px) + 8px);
+  bottom: var(--bottom);
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.touch .shifter {
+  right: calc(var(--right) + 84px);
+  bottom: calc(var(--bottom) + 102px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 84px;
+  padding: 4px;
+  line-height: 34px;
+}
+
+.shifter span {
+  border-radius: 5px;
+  opacity: 0.6;
+}
+
+.shifter span.is-active {
+  background: var(--green);
+  opacity: 1;
+}
+
+.shifter span.is-active[data-gear='R'] {
+  background: var(--red);
+}
+
+.touch .is-held {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: var(--ink);
+  transform: translateY(2px) scale(0.97);
+}
+
+.touch-mode .speedometer {
+  right: auto;
+  left: 50%;
+  width: 124px;
+  height: 124px;
+  translate: -42% 0;
+}
+
+.touch-mode .speed b {
+  font-size: 24px;
+}
+
+.touch-mode .speed {
+  bottom: 5%;
+  font-size: 12px;
+}
+
+.touch-mode .gear {
+  display: none;
+}
+
+.touch-mode #minimap {
+  left: auto;
+  right: var(--right);
+  top: calc(var(--top) + 52px);
+  bottom: auto;
+  width: 104px;
+  height: 104px;
+}
+
+.touch-mode .guide {
+  width: 250px;
+}
+
+.touch-mode .guide-arrow {
+  width: 40px;
+  margin: 6px 0 6px 10px;
+}
+
+.touch-mode #guide-turn {
+  font-size: 18px;
+}
+
+.touch-mode .tools button {
+  padding: 0 11px;
+  font-size: 14px;
+}
+
+@media (orientation: portrait) {
+  .touch-mode .tools {
+    left: var(--left);
+    right: var(--right);
+  }
+
+  .touch-mode .tools button {
+    flex: 1;
+  }
+
+  .touch-mode .guide {
+    top: calc(var(--top) + 52px);
+    width: calc(100vw - var(--left) - var(--right) - 114px);
+  }
+
+  .touch-mode .speedometer {
+    bottom: calc(var(--bottom) + 176px);
+    translate: -50% 0;
+  }
+
+  .touch-mode .horn {
+    left: var(--left);
+    bottom: calc(var(--bottom) + clamp(138px, 40vmin, 190px) + 14px);
+  }
+
+  #menu {
+    background: linear-gradient(0deg, rgb(16 32 26 / 0.94) 38%, transparent 74%);
+  }
+
+  .title-block {
+    margin-left: 0;
+  }
+}
+
+/* Phones held sideways */
+@media (max-height: 460px) and (orientation: landscape) {
+  .livery {
+    font-size: 34px;
+  }
+
+  .subtitle {
+    font-size: 26px;
+  }
+
+  .trip {
+    margin: 12px 0 14px;
+    font-size: 16px;
+  }
+
+  .touch-help {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+
+  .panel {
+    padding: 16px 20px;
+    gap: 8px;
+  }
+
+  .results {
+    grid-template-columns: repeat(4, auto);
+    margin-bottom: 0;
+  }
+
+  .results dd {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .keys {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  #hud,
+  #toast {
+    transition: none;
+  }
+}
+
+
+/* Passenger information panel */
+#passenger-hud {
+  position: absolute;
+  left: var(--left);
+  top: calc(var(--top) + 108px);
+  display: grid;
+  gap: 3px;
+  min-width: 178px;
+  max-width: 230px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--glass);
+  color: var(--paper);
+  font-size: 13px;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+#passenger-hud b { color: var(--yellow); font-size: 11px; letter-spacing: .08em; }
+.touch-mode #passenger-hud {
+  top: calc(var(--top) + 164px);
+  min-width: 145px;
+  max-width: 170px;
+  padding: 7px 9px;
+  font-size: 11px;
+}

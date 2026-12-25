@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#10201a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="description" content="Drive the yellow IUBAT University bus through Dhaka, from the airport to the campus in Uttara. Free in your browser." />
+    <title>IUBAT UNIVERSITY BUS SIMULATOR 3D</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body data-state="loading">
+    <canvas id="view" aria-label="3D view of the bus and the city"></canvas>
+
+    <div id="hud">
+      <section class="guide" aria-label="Directions">
+        <svg class="guide-arrow" viewBox="0 0 48 48" aria-hidden="true"><path id="guide-path" d="" /></svg>
+        <div class="guide-text">
+          <p id="guide-turn"></p>
+          <p id="guide-road"></p>
+        </div>
+        <p class="guide-left"><b id="guide-remaining"></b> to IUBAT</p>
+      </section>
+
+      <nav class="tools" aria-label="Game controls">
+        <button type="button" data-action="action:camera" id="camera-button">Cab view</button>
+        <button type="button" data-action="action:mute" id="mute-button">Sound on</button>
+        <button type="button" data-action="action:pause">Pause</button>
+      </nav>
+
+      <canvas id="minimap" width="300" height="300" aria-label="Map"></canvas>
+
+      <section class="speedometer" aria-label="Speedometer">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="dial" cx="100" cy="100" r="96" />
+          <path class="dial-arc" id="dial-arc" pathLength="100" />
+          <g id="dial-marks"></g>
+          <g id="dial-needle"><path d="M97.5 112 L100 26 L102.5 112 Z" /></g>
+          <circle class="dial-hub" cx="100" cy="100" r="9" />
+        </svg>
+        <p class="speed"><b id="speed-value">0</b><span>km/h</span></p>
+        <p class="gear" id="gear-value">D</p>
+      </section>
+
+      <p id="toast" role="status"></p>
+
+      <div class="touch" aria-label="Touch driving controls">
+        <div class="wheel-zone">
+          <svg id="touch-wheel" viewBox="0 0 160 160" aria-hidden="true">
+            <circle cx="80" cy="80" r="68" />
+            <path d="M14 76 Q80 58 146 76 M80 86 V146" />
+            <circle class="wheel-hub" cx="80" cy="80" r="20" />
+            <path class="wheel-top" d="M66 13 Q80 10 94 13" />
+          </svg>
+        </div>
+        <button type="button" class="horn" data-hold="horn">Horn</button>
+        <button type="button" class="shifter" data-action="action:gear" aria-label="Switch between drive and reverse">
+          <span data-gear="D">D</span><span data-gear="R">R</span>
+        </button>
+        <button type="button" class="pedal pedal-brake" data-hold="brake">Brake</button>
+        <button type="button" class="pedal pedal-gas" data-hold="throttle">Accel</button>
+      </div>
+    </div>
+
+    <main id="menu" class="screen">
+      <div class="title-block">
+        <h1><span class="livery">IUBAT UNIVERSITY</span> <span class="subtitle">Bus Simulator 3D</span></h1>
+        <p class="trip">
+          <span>Hazrat Shahjalal International Airport</span>
+          <span>IUBAT University, Uttara</span>
+        </p>
+        <button type="button" class="primary" id="start-button">Start driving</button>
+        <dl class="keys">
+          <div><dt>W S</dt><dd>Accelerate, brake and reverse</dd></div>
+          <div><dt>A D</dt><dd>Steer</dd></div>
+          <div><dt>Space</dt><dd>Brake</dd></div>
+          <div><dt>R</dt><dd>Switch drive / reverse</dd></div>
+          <div><dt>H</dt><dd>Horn</dd></div>
+          <div><dt>C</dt><dd>Change camera</dd></div>
+        </dl>
+        <p class="touch-help">Turn the wheel with your left thumb and use the pedals with your right. Hold your phone sideways for the widest view.</p>
+      </div>
+    </main>
+
+    <section id="pause" class="screen" aria-label="Paused">
+      <div class="panel">
+        <h2>Paused</h2>
+        <button type="button" class="primary" id="resume-button">Keep driving</button>
+        <button type="button" id="recover-button">Put the bus back on the road</button>
+        <button type="button" id="restart-button">Restart from the airport</button>
+      </div>
+    </section>
+
+    <section id="arrival" class="screen" aria-label="Trip finished">
+      <div class="panel">
+        <h2>You reached IUBAT</h2>
+        <dl class="results">
+          <div><dt>Time</dt><dd id="result-time"></dd></div>
+          <div><dt>Distance</dt><dd id="result-distance"></dd></div>
+          <div><dt>Top speed</dt><dd id="result-speed"></dd></div>
+          <div><dt>Bumps</dt><dd id="result-bumps"></dd></div>
+          <div><dt>Passengers</dt><dd id="result-passengers">0</dd></div>
+          <div><dt>Fare earned</dt><dd id="result-earnings">৳0</dd></div>
+        </dl>
+        <button type="button" class="primary" id="again-button">Drive again</button>
+        <button type="button" id="roam-button">Keep exploring</button>
+      </div>
+    </section>
+
+    <div id="loader" class="screen"><p id="loader-text">Building Dhaka…</p></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
